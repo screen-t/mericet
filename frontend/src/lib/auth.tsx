@@ -28,7 +28,7 @@ function setSavedAccounts(accounts: SavedAccount[]) {
 }
 
 function saveCurrentAccount(user: User, tokens: Session) {
-  if (!user?.id || !tokens.access_token) return
+  if (!user?.id || !tokens.access_token || localStorage.getItem(ACCESS_TOKEN_KEY) !== tokens.access_token) return
   const accounts = getSavedAccounts()
   const updated = accounts.filter(a => a.id !== user.id)
   updated.unshift({
@@ -69,9 +69,17 @@ function setStoredTokens(session?: Session, persist = true) {
     sessionStorage.removeItem(REFRESH_TOKEN_KEY)
     return
   }
+  localStorage.removeItem(ACCESS_TOKEN_KEY)
+  localStorage.removeItem(REFRESH_TOKEN_KEY)
+  sessionStorage.removeItem(ACCESS_TOKEN_KEY)
+  sessionStorage.removeItem(REFRESH_TOKEN_KEY)
   const storage = persist ? localStorage : sessionStorage
   if (session.access_token) storage.setItem(ACCESS_TOKEN_KEY, session.access_token)
   if (session.refresh_token) storage.setItem(REFRESH_TOKEN_KEY, session.refresh_token)
+}
+
+function requestPersistentSession() {
+  return window.confirm('Save your login on this device until you log out? Choose Cancel to keep it only for this browser session.')
 }
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -108,7 +116,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                   setStoredTokens({
                     access_token: data.session.access_token,
                     refresh_token: data.session.refresh_token ?? undefined,
-                  })
+                  }, Boolean(localStorage.getItem(ACCESS_TOKEN_KEY)))
                   me = await authApi.me(data.session.access_token)
                 }
               } catch { /* fall through to backend refresh */ }
@@ -117,7 +125,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 try {
                   const refreshed = await authApi.refresh({ refresh_token: tokens.refresh_token })
                   if (refreshed.session) {
-                    setStoredTokens(refreshed.session)
+                    setStoredTokens(refreshed.session, Boolean(localStorage.getItem(ACCESS_TOKEN_KEY)))
                     me = await authApi.me(refreshed.session.access_token)
                   }
                 } catch { /* all refresh paths exhausted */ }
@@ -142,12 +150,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => { cancelled = true }
   }, [])
 
-  const login = async (email: string, password: string, rememberMe = false) => {
+  const login = async (email: string, password: string) => {
+    const persist = requestPersistentSession()
     setLoading(true)
     try {
       const res = await authApi.login({ email, password })
       if (res.session) {
-        setStoredTokens(res.session, rememberMe)
+        setStoredTokens(res.session, persist)
         const profile = await authApi.me(res.session.access_token)
         setUser(profile)
         if (profile) {
@@ -161,11 +170,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }
 
   const signup = async (payload: SignupPayload) => {
+    const persist = requestPersistentSession()
     setLoading(true)
     try {
       const res = await authApi.signup(payload)
       if (res.session) {
-        setStoredTokens(res.session)
+        setStoredTokens(res.session, persist)
         const profile = await authApi.me(res.session.access_token)
         setUser(profile)
         if (profile) {
@@ -199,8 +209,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const refreshSession = async () => {
     const tokens = getStoredTokens()
     if (!tokens.refresh_token) throw new Error('No refresh token')
+    const persist = Boolean(localStorage.getItem(ACCESS_TOKEN_KEY))
     const res = await authApi.refresh({ refresh_token: tokens.refresh_token })
-    if (res.session) setStoredTokens(res.session)
+    if (res.session) setStoredTokens(res.session, persist)
   }
 
   const refreshUser = async () => {

@@ -77,6 +77,7 @@ let refreshingPromise: Promise<string | null> | null = null;
 async function tryRefreshToken(): Promise<string | null> {
   const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY) || sessionStorage.getItem(REFRESH_TOKEN_KEY);
   if (!refreshToken) return null;
+  const persist = Boolean(localStorage.getItem(ACCESS_TOKEN_KEY));
   try {
     // Route through backend — no direct Supabase call needed
     const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
@@ -87,10 +88,12 @@ async function tryRefreshToken(): Promise<string | null> {
     if (!res.ok) return null;
     const data = await res.json();
     if (!data.session) return null;
-    localStorage.setItem(ACCESS_TOKEN_KEY, data.session.access_token);
-    if (data.session.refresh_token) {
-      localStorage.setItem(REFRESH_TOKEN_KEY, data.session.refresh_token);
-    }
+    const storage = persist ? localStorage : sessionStorage;
+    const otherStorage = persist ? sessionStorage : localStorage;
+    otherStorage.removeItem(ACCESS_TOKEN_KEY);
+    otherStorage.removeItem(REFRESH_TOKEN_KEY);
+    storage.setItem(ACCESS_TOKEN_KEY, data.session.access_token);
+    if (data.session.refresh_token) storage.setItem(REFRESH_TOKEN_KEY, data.session.refresh_token);
     return data.session.access_token;
   } catch {
     return null;

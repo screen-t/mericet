@@ -44,8 +44,8 @@ export default function TermsOfService() {
         <h3 style={{ fontSize: '1.15rem', color: '#f1f5f9', marginTop: '1.5rem' }}>3.4 Suspicious Activity and Auto-Logout</h3>
         <p>Mericet implements an automatic logout system that will terminate your session if our security systems detect suspicious login behavior, unusual access patterns, or potential unauthorized use. You agree to cooperate with our security systems and to notify Puteware immediately if you suspect your account has been compromised by contacting <a href="mailto:mericet.team+support@gmail.com" style={{ color: '#3b82f6', textDecoration: 'none' }}>mericet.team+support@gmail.com</a>.</p>
         
-        <h3 style={{ fontSize: '1.15rem', color: '#f1f5f9', marginTop: '1.5rem' }}>3.5 Remember Me Feature</h3>
-        <p>If you activate the "Remember Me for 30 Days" option, your session will remain active on that specific device for up to 30 days. You are responsible for all activity that occurs during that session. Puteware is not liable for unauthorized use resulting from a shared or unattended device with an active remembered session.</p>
+        <h3 style={{ fontSize: '1.15rem', color: '#f1f5f9', marginTop: '1.5rem' }}>3.5 Saved Login</h3>
+        <p>When signing in or creating an account, you may choose whether to save your login on that device until you log out. You are responsible for all activity that occurs during a saved session. Puteware is not liable for unauthorized use resulting from a shared or unattended device with an active saved session.</p>
         
         <h3 style={{ fontSize: '1.15rem', color: '#f1f5f9', marginTop: '1.5rem' }}>3.6 Account Responsibility</h3>
         <p>You are fully responsible for all activity that occurs under your account, whether or not you personally performed that action. Puteware reserves the right to hold account holders responsible for violations committed through their accounts regardless of who performed them.</p>

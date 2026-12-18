@@ -4,7 +4,6 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { Eye, EyeOff, Mail, ArrowRight, Shield, ChevronRight, Plus, X } from "lucide-react";
 import { authApi } from "@/lib/api";
@@ -23,7 +22,6 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState(emailHint);
   const [password, setPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [switchingId, setSwitchingId] = useState<string | null>(null);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
@@ -52,7 +50,7 @@ const Login = () => {
     try {
       setError('')
       setLoading(true)
-      await login(email, password, rememberMe)
+      await login(email, password)
       navigate(from, { replace: true })
     } catch (err: unknown) {
       console.error("Login error:", err)
@@ -282,17 +280,6 @@ const Login = () => {
                   )}
                 </button>
               </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="remember"
-                checked={rememberMe}
-                onCheckedChange={(checked) => setRememberMe(checked as boolean)}
-              />
-              <Label htmlFor="remember" className="text-sm font-normal">
-                Remember me for 30 days
-              </Label>
             </div>
 
             <Button type="submit" className="w-full gap-2" size="lg" disabled={loading}>
