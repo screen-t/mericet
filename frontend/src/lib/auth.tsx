@@ -195,11 +195,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch {
       // ignore
     }
-    // Remove this account from the saved list — its session is now invalid
-    if (user) {
-      removeSavedAccount(user.id)
-      setSavedAccountsState(getSavedAccounts())
-    }
     setStoredTokens(undefined)
     setUser(null)
     queryClient.clear()
@@ -257,9 +252,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         } catch { /* refresh also failed — session is fully expired */ }
 
-        // Session is dead — clean up and let the caller handle navigation
-        removeSavedAccount(account.id)
-        setSavedAccountsState(getSavedAccounts())
         setStoredTokens(undefined)
         setUser(null)
         throw new Error(`session_expired:${account.email}`)
